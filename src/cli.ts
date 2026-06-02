@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { AppDb } from "./db.js";
 import { launchPersistentAutomationContext, ensureTwoPersistentTabs } from "./automation/cloak.js";
 import { collectGoogleMapsLeads } from "./automation/maps.js";
-import { openWhatsAppDraftViaContact } from "./automation/whatsapp.js";
+import { openWhatsAppDraftViaPhoneSearch } from "./automation/whatsapp.js";
 import { canOpenDraft, normalizeConsentStatus } from "./status.js";
 import { interpolateTemplate } from "./template.js";
 
@@ -138,8 +138,7 @@ async function main(): Promise<void> {
             .filter((lead) => lead.siteStatus === "no_site" && canOpenDraft(lead))
             .slice(0, limit);
           for (const lead of candidates) {
-            const result = await openWhatsAppDraftViaContact(whatsappPage, {
-              contactName: lead.businessName,
+            const result = await openWhatsAppDraftViaPhoneSearch(whatsappPage, {
               phoneE164: lead.phoneE164,
               message: interpolateTemplate(campaign.template, lead)
             });

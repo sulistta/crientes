@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ensureTwoPersistentTabs, launchPersistentAutomationContext } from "../src/automation/cloak.js";
 import { collectGoogleMapsLeads } from "../src/automation/maps.js";
-import { openWhatsAppDraftViaContact } from "../src/automation/whatsapp.js";
+import { openWhatsAppDraftViaPhoneSearch } from "../src/automation/whatsapp.js";
 import { AppDb } from "../src/db.js";
 import { interpolateTemplate } from "../src/template.js";
 
@@ -42,8 +42,7 @@ async function main(): Promise<void> {
       const approved = db.getLead(candidate.id);
 
       try {
-        const result = await openWhatsAppDraftViaContact(whatsappPage, {
-          contactName: approved.businessName,
+        const result = await openWhatsAppDraftViaPhoneSearch(whatsappPage, {
           phoneE164: approved.phoneE164,
           message: interpolateTemplate(campaign.template, approved)
         });

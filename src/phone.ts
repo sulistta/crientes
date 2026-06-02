@@ -5,9 +5,10 @@ export function normalizeBrazilPhoneToE164(input: string): string | null {
   }
 
   const withoutInternationalPrefix = digits.startsWith("00") ? digits.slice(2) : digits;
-  const countryNormalized = withoutInternationalPrefix.startsWith("55")
+  const withoutTrunkZero = withoutInternationalPrefix.startsWith("55")
     ? withoutInternationalPrefix
-    : `55${withoutInternationalPrefix}`;
+    : withoutInternationalPrefix.replace(/^0+(?=\d{10,11}$)/, "");
+  const countryNormalized = withoutTrunkZero.startsWith("55") ? withoutTrunkZero : `55${withoutTrunkZero}`;
 
   const national = countryNormalized.slice(2);
   if (!/^\d{10,11}$/.test(national)) {

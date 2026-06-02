@@ -1,10 +1,5 @@
 import { ensureTwoPersistentTabs, launchPersistentAutomationContext } from "../src/automation/cloak.js";
-import {
-  createWhatsAppContact,
-  fillMessageDraftInCurrentChat,
-  openExistingContactChat,
-  sendMessageToExistingContact
-} from "../src/automation/whatsapp.js";
+import { openWhatsAppDraftViaPhoneSearch, sendMessageToPhoneSearch } from "../src/automation/whatsapp.js";
 import { normalizeBrazilPhoneToE164 } from "../src/phone.js";
 
 type Args = Record<string, string | boolean>;
@@ -48,7 +43,6 @@ async function main(): Promise<void> {
   }
 
   const message = typeof args.message === "string" && args.message.trim() ? args.message : "Teste";
-  const contactName = typeof args.name === "string" && args.name.trim() ? args.name : `Crientes ${phoneE164}`;
   const shouldSend = args.send === true;
   const keepOpen = args["keep-open"] === true;
   const context = await launchPersistentAutomationContext();
@@ -65,44 +59,23 @@ async function main(): Promise<void> {
       .count();
     const qrVisible = await whatsappPage.locator("canvas").count();
     let sent = false;
-    let contactStatus: string | null = null;
-    let contactReason: string | null = null;
-    let sendPath: "contact" | null = null;
+    let resultStatus: string | null = null;
+    let resultReason: string | null = null;
+    let sendPath: "phone_search" | null = null;
     let status = "unknown";
 
     if (loggedIn > 0) {
-      if (shouldSend) {
-        const contactResult = await createWhatsAppContact(whatsappPage, { name: contactName, phoneE164 });
-        contactStatus = contactResult.status;
-        contactReason = "reason" in contactResult ? contactResult.reason : null;
-        if (contactResult.status === "existing_contact") {
-          throw new Error(`Skipped existing contact: ${contactResult.reason}`);
-        }
-        if (contactResult.status === "not_on_whatsapp") {
-          throw new Error(`Skipped non-WhatsApp number: ${contactResult.reason}`);
-        }
-        if (contactResult.status !== "created") {
-          throw new Error(`Contact was not created: ${contactResult.reason}`);
-        }
-        await sendMessageToExistingContact(whatsappPage, { nameOrPhone: contactName, message });
-        sendPath = "contact";
+      const result = shouldSend
+        ? await sendMessageToPhoneSearch(whatsappPage, { phoneE164, message })
+        : await openWhatsAppDraftViaPhoneSearch(whatsappPage, { phoneE164, message });
+
+      resultStatus = result.status;
+      resultReason = "reason" in result ? result.reason : null;
+      status = result.status;
+      if (shouldSend && result.status === "draft_opened") {
+        sendPath = "phone_search";
         sent = true;
         await whatsappPage.waitForTimeout(2000);
-      } else {
-        const contactResult = await createWhatsAppContact(whatsappPage, { name: contactName, phoneE164 });
-        contactStatus = contactResult.status;
-        contactReason = "reason" in contactResult ? contactResult.reason : null;
-        if (contactResult.status === "created") {
-          await openExistingContactChat(whatsappPage, contactName);
-          await fillMessageDraftInCurrentChat(whatsappPage, message);
-          status = "draft_ready_or_chat_loaded";
-        } else if (contactResult.status === "existing_contact") {
-          status = "existing_contact_skipped";
-        } else if (contactResult.status === "not_on_whatsapp") {
-          status = "not_on_whatsapp_skipped";
-        } else {
-          status = "contact_create_failed";
-        }
       }
     } else if (qrVisible > 0) {
       status = "login_required";
@@ -112,10 +85,9 @@ async function main(): Promise<void> {
       JSON.stringify(
         {
           phoneE164,
-          contactName,
           message,
-          contactStatus,
-          contactReason,
+          resultStatus,
+          resultReason,
           sendPath,
           status: sent ? "sent" : status,
           note: sent ? "Automatic send was requested with --send and the Send control was clicked." : "No automatic send was performed. Review the draft and click Send manually if appropriate."
