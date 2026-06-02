@@ -1,6 +1,6 @@
 {
-  "last_turn_at": "2026-06-02T18:53:47.292Z",
-  "turn_count": 2,
-  "last_progress_at": "2026-06-02T18:53:47.292Z",
-  "last_agent_output": "Adicionei e rodei o smoke live com Playwright/CloakBrowser via `npm run live:check`: [scripts/live-s"
+  "last_turn_at": "2026-06-02T19:41:53.093Z",
+  "turn_count": 10,
+  "last_progress_at": "2026-06-02T19:41:53.093Z",
+  "last_agent_output": "Regra ajustada e testada: se o número já estiver salvo na lista de contatos, não envia mensagem.\n\nO "
 }

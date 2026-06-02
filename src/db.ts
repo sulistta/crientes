@@ -220,6 +220,10 @@ export class AppDb {
     return this.getLead(leadId);
   }
 
+  skipExistingContact(leadId: number): Lead {
+    return this.skipLead(leadId, "existing_contact");
+  }
+
   updateConsent(leadId: number, consentStatus: ConsentStatus): Lead {
     const lead = this.getLead(leadId);
     const timestamp = nowIso();

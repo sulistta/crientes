@@ -19,15 +19,15 @@
     "019e89a0-6314-72e3-a8af-b3082a0f110b": {
       "session_id": "019e89a0-6314-72e3-a8af-b3082a0f110b",
       "leader_thread_id": "019e89a0-6314-72e3-a8af-b3082a0f110b",
-      "updated_at": "2026-06-02T18:53:47.280Z",
+      "updated_at": "2026-06-02T19:41:53.065Z",
       "threads": {
         "019e89a0-6314-72e3-a8af-b3082a0f110b": {
           "thread_id": "019e89a0-6314-72e3-a8af-b3082a0f110b",
           "kind": "leader",
           "first_seen_at": "2026-06-02T18:48:22.573Z",
-          "last_seen_at": "2026-06-02T18:53:47.280Z",
-          "last_turn_id": "019e89aa-cbdf-7731-9f0a-e2cfbabf4a35",
-          "turn_count": 2
+          "last_seen_at": "2026-06-02T19:41:53.065Z",
+          "last_turn_id": "019e89d3-4c43-75e2-ae0f-065a038d433f",
+          "turn_count": 10
         }
       }
     }

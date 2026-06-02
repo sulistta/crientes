@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs";
 import { AppDb } from "./db.js";
 import { launchPersistentAutomationContext, ensureTwoPersistentTabs } from "./automation/cloak.js";
 import { collectGoogleMapsLeads } from "./automation/maps.js";
-import { openWhatsAppDraft } from "./automation/whatsapp.js";
+import { openWhatsAppDraftViaContact } from "./automation/whatsapp.js";
 import { canOpenDraft, normalizeConsentStatus } from "./status.js";
+import { interpolateTemplate } from "./template.js";
 
 type Args = Record<string, string | boolean>;
 
@@ -137,7 +138,22 @@ async function main(): Promise<void> {
             .filter((lead) => lead.siteStatus === "no_site" && canOpenDraft(lead))
             .slice(0, limit);
           for (const lead of candidates) {
-            await openWhatsAppDraft(whatsappPage, campaign, lead);
+            const result = await openWhatsAppDraftViaContact(whatsappPage, {
+              contactName: lead.businessName,
+              phoneE164: lead.phoneE164,
+              message: interpolateTemplate(campaign.template, lead)
+            });
+            if (result.status === "existing_contact_skipped") {
+              db.skipExistingContact(lead.id);
+              console.log(`Skipped existing contact for lead ${lead.id}: ${lead.businessName}`);
+              continue;
+            }
+            if (result.status === "not_on_whatsapp_skipped") {
+              db.skipLead(lead.id, "not_on_whatsapp");
+              console.log(`Skipped non-WhatsApp number for lead ${lead.id}: ${lead.businessName}`);
+              continue;
+            }
+
             db.markDraftOpened(lead.id);
             console.log(`Draft opened for lead ${lead.id}: ${lead.businessName}`);
           }

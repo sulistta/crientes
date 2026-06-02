@@ -8,6 +8,10 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
     "live:check": "tsx scripts/live-structure-check.ts",
+    "live:full-flow": "tsx scripts/live-full-flow-check.ts",
+    "whatsapp:inspect-after-add": "tsx scripts/inspect-whatsapp-after-add-contact.ts",
+    "whatsapp:inspect-contact": "tsx scripts/inspect-whatsapp-new-contact.ts",
+    "whatsapp:draft": "tsx scripts/open-whatsapp-draft.ts",
     "cli": "tsx src/cli.ts",
     "dev": "tsx src/cli.ts"
   },
