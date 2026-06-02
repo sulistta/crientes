@@ -72,7 +72,7 @@ async function main(): Promise<void> {
       resultStatus = result.status;
       resultReason = "reason" in result ? result.reason : null;
       status = result.status;
-      if (shouldSend && result.status === "draft_opened") {
+      if (shouldSend && result.status === "sent") {
         sendPath = "phone_search";
         sent = true;
         await whatsappPage.waitForTimeout(2000);

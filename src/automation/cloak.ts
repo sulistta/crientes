@@ -1,28 +1,21 @@
 import type { BrowserContext, Page } from "playwright-core";
-import { chromium } from "playwright-core";
+import { launchPersistentContext, type LaunchPersistentContextOptions } from "cloakbrowser";
 import { getBrowserConfig } from "../config.js";
 import type { BrowserConfig } from "../types.js";
 
-async function getCloakBrowserBinaryPath(): Promise<string> {
-  const mod = (await import("cloakbrowser")) as {
-    ensureBinary?: () => Promise<string>;
+export function buildCloakPersistentContextOptions(config: BrowserConfig): LaunchPersistentContextOptions {
+  return {
+    userDataDir: config.profileDir,
+    headless: false,
+    humanize: true,
+    humanPreset: "careful",
+    geoip: Boolean(config.proxyServer),
+    ...(config.proxyServer ? { proxy: config.proxyServer } : {})
   };
-  if (!mod.ensureBinary) {
-    throw new Error("cloakbrowser ensureBinary API was not found");
-  }
-
-  return mod.ensureBinary();
 }
 
 export async function launchPersistentAutomationContext(config: BrowserConfig = getBrowserConfig()): Promise<BrowserContext> {
-  const executablePath = await getCloakBrowserBinaryPath();
-
-  return chromium.launchPersistentContext(config.profileDir, {
-    executablePath,
-    headless: false,
-    ignoreDefaultArgs: ["--enable-automation"],
-    ...(config.proxyServer ? { proxy: { server: config.proxyServer } } : {})
-  });
+  return launchPersistentContext(buildCloakPersistentContextOptions(config));
 }
 
 export async function ensureTwoPersistentTabs(context: BrowserContext): Promise<{ mapsPage: Page; whatsappPage: Page }> {

@@ -4,7 +4,7 @@ Automacao local em Node TypeScript para coletar leads do Google Maps, revisar ca
 
 ## Segurança operacional
 
-Este projeto nao clica no botao Send do WhatsApp Web para contatos frios. O fluxo implementado e:
+Este projeto nao clica no botao Send do WhatsApp Web para contatos frios. O fluxo principal implementado e:
 
 1. Coletar nome, telefone, site e URL do Google Maps.
 2. Marcar candidatos sem site.
@@ -13,6 +13,8 @@ Este projeto nao clica no botao Send do WhatsApp Web para contatos frios. O flux
 5. Registrar envio manual somente quando o lead tem consentimento aprovado.
 
 Contatos `do_not_contact` sao sempre ignorados e um lead sem consentimento aprovado nao pode entrar em `sent`.
+
+O comando `campaign:run-send` coleta leads do Maps, aprova internamente os candidatos validos e segue enviando ate o `--limit`.
 
 ## Setup
 
@@ -38,6 +40,12 @@ npm run cli -- consent --lead-id 1 --status approved
 npm run cli -- manual-sent --lead-id 1
 ```
 
+O envio automatico pode ser executado como alternativa ao rascunho/manual:
+
+```bash
+npm run cli -- campaign:run-send --campaign-id 1 --limit 3
+```
+
 Variaveis opcionais:
 
 - `CRIENTES_DB`: caminho do SQLite. Padrao: `data/crientes.sqlite`.
@@ -46,4 +54,4 @@ Variaveis opcionais:
 
 ## CloakBrowser
 
-A automacao usa o Chromium do CloakBrowser via `ensureBinary()` e abre um `launchPersistentContext` do Playwright com `headless: false`, mantendo a sessao do WhatsApp Web e duas abas abertas. O pacote JS atual do CloakBrowser nao expoe opcoes documentadas de `geoip` ou `humanize`; quando `CRIENTES_PROXY_SERVER` existe, apenas o proxy legitimo e repassado ao Playwright. Nao ha rotacao de proxy, bypass de CAPTCHA ou tuning manual de fingerprint para evasao.
+A automacao usa `launchPersistentContext()` do CloakBrowser com `headless: false`, `humanize: true` e `humanPreset: "careful"`, mantendo a sessao do WhatsApp no perfil configurado. Quando `CRIENTES_PROXY_SERVER` existe, o proxy e repassado ao CloakBrowser e `geoip: true` e ativado para alinhar timezone/locale ao IP do proxy.

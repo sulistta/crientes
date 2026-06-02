@@ -15,7 +15,8 @@
     "dev": "tsx src/cli.ts"
   },
   "dependencies": {
-    "cloakbrowser": "^0.1.7",
+    "cloakbrowser": "^0.3.31",
+    "mmdb-lib": "^3.0.2",
     "playwright-core": "^1.53.0"
   },
   "devDependencies": {

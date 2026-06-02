@@ -16,6 +16,11 @@ export type WhatsAppDraftResult =
   | { status: "existing_contact_skipped"; reason: string }
   | { status: "not_on_whatsapp_skipped"; reason: string };
 
+export type WhatsAppSendResult =
+  | { status: "sent" }
+  | { status: "existing_contact_skipped"; reason: string }
+  | { status: "not_on_whatsapp_skipped"; reason: string };
+
 type PhoneSearchResult =
   | { status: "chat_opened" }
   | { status: "existing_contact"; reason: string }
@@ -46,14 +51,14 @@ export async function openWhatsAppDraftViaPhoneSearch(page: Page, input: { phone
   return { status: "draft_opened" };
 }
 
-export async function sendMessageToPhoneSearch(page: Page, input: { phoneE164: string; message: string }): Promise<WhatsAppDraftResult> {
+export async function sendMessageToPhoneSearch(page: Page, input: { phoneE164: string; message: string }): Promise<WhatsAppSendResult> {
   const draftResult = await openWhatsAppDraftViaPhoneSearch(page, input);
   if (draftResult.status !== "draft_opened") {
     return draftResult;
   }
 
   await clickSend(page);
-  return draftResult;
+  return { status: "sent" };
 }
 
 export function looksLikeWhatsAppDraftReady(html: string): boolean {
